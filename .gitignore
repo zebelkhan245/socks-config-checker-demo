@@ -1,0 +1,7 @@
+# Keep imported proxy/profile files out of the public repository
+profiles*.txt
+*.socks
+*.conf
+*.ovpn
+.env*
+credentials*
