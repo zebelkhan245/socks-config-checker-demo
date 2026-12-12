@@ -319,6 +319,7 @@
         resultsBody.replaceChildren();
         tableWrap.hidden = true;
         emptyState.hidden = false;
+        progressWrap.classList.remove('show');
         $('emptyState').querySelector('strong').textContent = 'هنوز نتیجه‌ای برای نمایش نیست';
         $('emptyState').querySelector('span').textContent = 'فایل بارگذاری شد؛ برای شروع، دکمهٔ بررسی نمایشی را بزن.';
         try {
