@@ -126,8 +126,25 @@
     .empty-art { margin: auto auto 9px; width: 43px; height: 43px; border-radius: 14px; background: #f0f4f7; color: #8294a4; display: grid; place-items: center; font-size: 21px; }
     .empty strong { color: #536176; display: block; font-size: 12px; }
     .empty span { display: block; margin-top: 3px; font-size: 10px; }
-    .table-foot { display: flex; justify-content: space-between; padding: 11px 17px; color: #8792a2; font-size: 10px; border-top: 1px solid var(--line); }
+    .leaders { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: 0 0 18px; }
+    .leader-card { text-align: right; padding: 13px 15px; border: 1px solid var(--line); background: #fff; border-radius: 14px; box-shadow: var(--shadow); color: var(--ink); transition: transform .15s ease, border-color .15s ease; }
+    .leader-card:hover:not(:disabled) { transform: translateY(-2px); border-color: #9bdac8; }
+    .leader-card:disabled { cursor: default; opacity: .72; }
+    .leader-label { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .leader-value { display: block; margin-top: 4px; color: #147b68; font-size: 20px; line-height: 1.4; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .leader-profile { display: block; color: #536176; font-size: 10px; }
+    .leader-note { display: block; color: #9aa4b2; font-size: 9px; }
+    .results-controls { display: flex; align-items: center; gap: 9px; }
+    .sort-control { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .sort-control select { max-width: 168px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); padding: 7px 8px; font: inherit; }
+    .table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 17px; color: #8792a2; font-size: 10px; border-top: 1px solid var(--line); }
+    .page-nav { display: flex; align-items: center; gap: 7px; }
+    .page-nav button { border: 1px solid var(--line); background: #fff; color: #536176; border-radius: 7px; padding: 4px 9px; font: inherit; }
+    .page-nav button:disabled { opacity: .45; cursor: not-allowed; }
+    .page-info { min-width: 48px; text-align: center; }
     .footer { color: #8994a3; font-size: 10px; text-align: center; margin-top: 18px; }
+    .footer a { color: var(--mint-dark); font-weight: 700; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
     .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     @media (max-width: 820px) {
       .layout { grid-template-columns: 1fr; }
@@ -148,11 +165,18 @@
       .actions { gap: 7px; }
       .btn { font-size: 11px; }
       .stats { gap: 7px; margin: 13px 0; }
+      .leaders { grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 13px; }
+      .leader-card { padding: 10px; }
+      .leader-value { font-size: 17px; }
       .stat { padding: 11px 10px; }
       .stat-label { font-size: 9px; gap: 4px; }
       .stat-icon { width: 20px; height: 20px; }
       .stat-value { font-size: 18px; }
-      .results-head { padding: 15px 13px; }
+      .results-head { padding: 15px 13px; align-items: flex-start; flex-direction: column; }
+      .results-controls { width: 100%; justify-content: space-between; }
+      .sort-control { flex-wrap: wrap; }
+      .sort-control select { max-width: 145px; }
+      .table-foot { align-items: flex-start; flex-direction: column; padding: 10px 13px; }
       .results-title h2 { font-size: 14px; }
       .results-title p { max-width: 190px; }
       .status-pill { font-size: 9px; padding: 5px 7px; }
@@ -229,10 +253,28 @@
       <div class="panel stat"><div class="stat-label"><span class="stat-icon">♛</span> بهترین رتبه</div><div class="stat-value" id="bestScore">— <span class="stat-unit">نمونه</span></div></div>
     </section>
 
+    <section class="leaders" aria-label="بهترین کانفیگ‌های نمایشی در هر شاخص">
+      <button class="leader-card" type="button" data-sort="ping" disabled><span class="leader-label">کمترین پینگ</span><strong class="leader-value" id="leaderPingValue">—</strong><span class="leader-profile" id="leaderPingProfile">پس از اجرای نمایشی</span><span class="leader-note">برای مرتب‌سازی بر اساس پینگ لمس کن · نمونه</span></button>
+      <button class="leader-card" type="button" data-sort="latency" disabled><span class="leader-label">کمترین تأخیر</span><strong class="leader-value" id="leaderLatencyValue">—</strong><span class="leader-profile" id="leaderLatencyProfile">پس از اجرای نمایشی</span><span class="leader-note">برای مرتب‌سازی بر اساس تأخیر لمس کن · نمونه</span></button>
+      <button class="leader-card" type="button" data-sort="download" disabled><span class="leader-label">بیشترین دانلود</span><strong class="leader-value" id="leaderDownloadValue">—</strong><span class="leader-profile" id="leaderDownloadProfile">پس از اجرای نمایشی</span><span class="leader-note">برای مرتب‌سازی بر اساس دانلود لمس کن · نمونه</span></button>
+      <button class="leader-card" type="button" data-sort="upload" disabled><span class="leader-label">بیشترین آپلود</span><strong class="leader-value" id="leaderUploadValue">—</strong><span class="leader-profile" id="leaderUploadProfile">پس از اجرای نمایشی</span><span class="leader-note">برای مرتب‌سازی بر اساس آپلود لمس کن · نمونه</span></button>
+    </section>
+
     <section class="panel results-panel" aria-labelledby="resultsTitle">
       <div class="results-head">
-        <div class="results-title"><span class="step">۳</span><div><h2 id="resultsTitle">رتبه‌بندی کانفیگ‌ها</h2><p>بالاترین امتیاز ساختگی در ردیف اول است؛ کپی در کنار هر کانفیگ.</p></div></div>
-        <span id="runStatus" class="status-pill">در انتظار اجرا</span>
+        <div class="results-title"><span class="step">۳</span><div><h2 id="resultsTitle">رتبه‌بندی کانفیگ‌ها</h2><p>اعداد نمونه‌اند؛ شاخص مرتب‌سازی را انتخاب کن. در هر صفحه ۵۰ نتیجه.</p></div></div>
+        <div class="results-controls">
+          <label class="sort-control" for="sortSelect">مرتب‌سازی
+            <select id="sortSelect" aria-label="مرتب‌سازی نتایج">
+              <option value="score">بهترین امتیاز کلی</option>
+              <option value="ping">کمترین پینگ</option>
+              <option value="latency">کمترین تأخیر</option>
+              <option value="download">بیشترین دانلود</option>
+              <option value="upload">بیشترین آپلود</option>
+            </select>
+          </label>
+          <span id="runStatus" class="status-pill">در انتظار اجرا</span>
+        </div>
       </div>
       <div id="progressWrap" class="progress-wrap" aria-live="polite">
         <div class="progress-top"><span id="progressLabel">در حال شبیه‌سازی…</span><span id="progressText">۰٪</span></div>
@@ -247,9 +289,9 @@
         </table>
       </div>
       <p id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></p>
-      <div class="table-foot"><span id="resultCount">۰ نتیجه</span><span>ترتیب: بهترین امتیاز نمایشی</span></div>
+      <div class="table-foot"><span id="resultCount">۰ نتیجهٔ نمایشی</span><div class="page-nav" aria-label="صفحه‌های نتایج"><button id="prevPage" type="button" disabled>قبلی</button><span class="page-info" id="pageInfo">۱ / ۱</span><button id="nextPage" type="button" disabled>بعدی</button></div></div>
     </section>
-    <p class="footer">SOCKS Lab · نمونهٔ رابط کاربری · کشور تقریبی است؛ هیچ اتصال SOCKS برقرار نمی‌شود</p>
+    <p class="footer">SOCKS Lab · نمونهٔ رابط کاربری · هیچ اتصال SOCKS برقرار نمی‌شود · <a href="https://github.com/zebelkhan245/socks-config-checker-demo" target="_blank" rel="noopener noreferrer">مخزن GitHub</a> · <a href="https://zebelkhan245.github.io/socks-config-checker-demo/" target="_blank" rel="noopener noreferrer">نسخهٔ آنلاین</a></p>
   </main>
 
   <script>
@@ -287,16 +329,59 @@
       const countryCache = new Map();
       const countryNames = new Intl.DisplayNames(['fa'], { type: 'region' });
       const feedback = $('copyFeedback');
+      const PAGE_SIZE = 50;
+      let currentPage = 1;
+      let currentSort = 'score';
+      const sorters = {
+        score: (a, b) => b.score - a.score,
+        ping: (a, b) => a.ping - b.ping || b.score - a.score,
+        latency: (a, b) => a.latency - b.latency || b.score - a.score,
+        download: (a, b) => b.download - a.download || b.score - a.score,
+        upload: (a, b) => b.upload - a.upload || b.score - a.score
+      };
 
       const fmt = (value) => numberFormat.format(value);
       const faDigits = (value) => String(value).replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+      function updatePagination() {
+        const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+        currentPage = Math.min(Math.max(1, currentPage), pages);
+        const start = results.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0;
+        const end = Math.min(currentPage * PAGE_SIZE, results.length);
+        resultCount.textContent = results.length ? `${fmt(start)}–${fmt(end)} از ${fmt(results.length)} نتیجهٔ نمایشی` : '۰ نتیجهٔ نمایشی';
+        $('pageInfo').textContent = `${fmt(currentPage)} / ${fmt(pages)}`;
+        $('prevPage').disabled = currentPage <= 1;
+        $('nextPage').disabled = currentPage >= pages;
+      }
       const updateStats = () => {
         loadedCount.innerHTML = `${fmt(profiles.length)} <span class="stat-unit">عدد</span>`;
         testedCount.innerHTML = `${fmt(results.length)} <span class="stat-unit">عدد</span>`;
         const top = [...results].sort((a, b) => b.score - a.score)[0];
         bestScore.innerHTML = `${top ? fmt(top.score) : '—'} <span class="stat-unit">نمونه</span>`;
-        resultCount.textContent = `${fmt(results.length)} نتیجهٔ نمایشی`;
+        updatePagination();
       };
+      function updateLeaders() {
+        const specs = [
+          { key: 'ping', mode: 'min', valueId: 'leaderPingValue', profileId: 'leaderPingProfile', unit: 'ms' },
+          { key: 'latency', mode: 'min', valueId: 'leaderLatencyValue', profileId: 'leaderLatencyProfile', unit: 'ms' },
+          { key: 'download', mode: 'max', valueId: 'leaderDownloadValue', profileId: 'leaderDownloadProfile', unit: 'Mbps' },
+          { key: 'upload', mode: 'max', valueId: 'leaderUploadValue', profileId: 'leaderUploadProfile', unit: 'Mbps' }
+        ];
+        for (const spec of specs) {
+          const best = results.reduce((winner, item) => !winner || (spec.mode === 'min' ? item[spec.key] < winner[spec.key] : item[spec.key] > winner[spec.key]) ? item : winner, null);
+          $(spec.valueId).textContent = best ? `${fmt(best[spec.key])} ${spec.unit}` : '—';
+          $(spec.profileId).textContent = best ? `پروفایل ${fmt(best.id)}` : 'پس از اجرای نمایشی';
+        }
+        document.querySelectorAll('.leader-card').forEach(card => { card.disabled = results.length === 0; });
+      }
+      function setSort(key) {
+        if (!sorters[key]) return;
+        currentSort = key;
+        results.sort(sorters[key]);
+        currentPage = 1;
+        $('sortSelect').value = key;
+        renderResults();
+        updateStats();
+      }
 
       function parseProfiles(text) {
         const found = [];
@@ -327,6 +412,8 @@
         lookupRun += 1;
         feedback.textContent = '';
         results = [];
+        currentPage = 1;
+        updateLeaders();
         updateStats();
         resultsBody.replaceChildren();
         tableWrap.hidden = true;
@@ -378,6 +465,8 @@
         feedback.textContent = '';
         profiles = inputProfiles;
         results = [];
+        currentPage = 1;
+        updateLeaders();
         currentIndex = 0;
         runSize = profiles.length;
         updateStats();
@@ -432,7 +521,8 @@
           timer = null;
         }
         running = false;
-        results.sort((a, b) => b.score - a.score);
+        results.sort(sorters[currentSort]);
+        updateLeaders();
         renderResults();
         lookupCountries(++lookupRun);
         startBtn.disabled = profiles.length === 0;
@@ -449,7 +539,9 @@
         emptyState.hidden = results.length > 0;
         tableWrap.hidden = results.length === 0;
         if (!results.length) return;
-        const rows = results.map((item, index) => {
+        const pageStart = (currentPage - 1) * PAGE_SIZE;
+        const rows = results.slice(pageStart, pageStart + PAGE_SIZE).map((item, pageIndex) => {
+          const index = pageStart + pageIndex;
           const row = document.createElement('tr');
           const values = [
             { text: fmt(index + 1), className: 'rank' },
@@ -566,8 +658,12 @@
         if (profiles.length) startSimulation(profiles, 'local');
       });
       stopBtn.addEventListener('click', stopSimulation);
+      $('sortSelect').addEventListener('change', event => setSort(event.target.value));
+      $('prevPage').addEventListener('click', () => { if (currentPage > 1) { currentPage -= 1; renderResults(); updateStats(); } });
+      $('nextPage').addEventListener('click', () => { if (currentPage < Math.ceil(results.length / PAGE_SIZE)) { currentPage += 1; renderResults(); updateStats(); } });
+      document.querySelectorAll('.leader-card').forEach(card => card.addEventListener('click', () => setSort(card.dataset.sort)));
       sampleBtn.addEventListener('click', () => {
-        profiles = makeSample(12);
+        profiles = makeSample(60);
         setFileMessage('دادهٔ نمونهٔ ساختگی انتخاب شد؛ این‌ها کانفیگ‌های واقعی نیستند.', 'success');
         startSimulation(profiles, 'sample');
       });
@@ -578,6 +674,10 @@
         feedback.textContent = '';
         profiles = [];
         results = [];
+        currentPage = 1;
+        currentSort = 'score';
+        $('sortSelect').value = 'score';
+        updateLeaders();
         fileInput.value = '';
         resultsBody.replaceChildren();
         tableWrap.hidden = true;
